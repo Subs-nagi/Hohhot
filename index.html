@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120b16">
+<title>呼和浩特市气温数据挖掘与趋势分析 · 首页</title>
+<style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0b0710}
+.scene{position:relative;width:100%;height:100svh;min-height:min(560px,100svh);overflow:hidden;background:#07050b;isolation:isolate}
+#bgVideo{position:fixed;inset:0;z-index:0;width:100%;height:100%;max-width:none;max-height:none;display:block;object-fit:cover;object-position:center center;background:#07050b}
+</style>
+<link rel="stylesheet" href="css/cover.css?v=video-hero-2">
+</head>
+<body>
+<section class="scene" aria-label="呼和浩特市气温数据可视化平台首页">
+  <video id="bgVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="assets/VID_321.mp4?v=4k-original" type="video/mp4">
+  </video>
+  <div class="video-grade" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="青城气象首页">
+      <span class="brand-mark">Q</span>
+      <span><strong>青城气象</strong><small>QINGCHENG CLIMATE</small></span>
+    </a>
+  </header>
+
+  <main class="hero-content">
+    <span class="liquid-glass badge"><span class="live-dot"></span>2004—2023 · 二十年逐日气温观测</span>
+    <p class="kicker">A JOURNEY THROUGH CLIMATE DATA</p>
+    <h1>透过青城之窗<br><em>看见气温的轨迹</em></h1>
+    <p class="lead">融合数据清洗、多尺度特征分析、极端气温识别与短期预测，构建可交互的城市气象可视化平台。</p>
+    <div class="actions">
+      <a class="primary-action" href="system.html">进入可视化系统 <span>→</span></a>
+      <button class="liquid-glass video-toggle" id="videoToggle" type="button" aria-pressed="false">暂停背景视频</button>
+    </div>
+  </main>
+
+  <p class="scene-label">呼和浩特 · 城市气象数据平台</p>
+</section>
+<script src="js/home.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="呼和浩特市2004—2023年逐日气温数据挖掘、趋势分析、极端事件识别与预测建模说明。">
+<meta name="theme-color" content="#f5f0e7">
+<title>分析说明 · 呼和浩特气象数据挖掘与预测</title>
+<link rel="stylesheet" href="css/analysis.css?v=1">
+</head>
+<body>
+<nav class="top-nav" aria-label="分析说明导航">
+  <a class="back" href="index.html">‹ 返回首页 · 青城气候</a>
+  <a href="#trend">趋势规律</a>
+  <a href="#extreme">极端气温</a>
+  <a href="#forecast">多尺度预测</a>
+  <a href="#deep">深度分析</a>
+  <a href="#value">应用价值</a>
+  <a href="system.html">进入可视化 →</a>
+</nav>
+
+<main class="page">
+  <header class="hero">
+    <h1>呼和浩特气象数据挖掘与预测<span>青城二十年的<em>冷暖之变</em></span></h1>
+    <p>基于 2004—2023 年连续二十年逐日气温数据，围绕数据预处理、气温规律与极端事件识别、季月日多尺度预测三项任务，讲清方法、结论与应用边界。</p>
+    <div class="hero-mark" aria-hidden="true"></div>
+  </header>
+
+  <section class="metric-grid" aria-label="核心结论">
+    <article class="metric green"><b>+0.0437</b><small>℃/年<br>年均温升温速率（显著 p=0.028）</small></article>
+    <article class="metric red"><b>+0.555</b><small>℃<br>后十年较前十年偏暖</small></article>
+    <article class="metric blue"><b>22.4→15.6</b><small>年均严寒(≤−20℃)日数（减少）</small></article>
+    <article class="metric gold"><b>0.54 / 1.15</b><small>季 / 月预测 MAE（℃）</small></article>
+  </section>
+
+  <section class="section" id="data">
+    <div class="section-head"><span class="num">1</span><h2>数据与预处理</h2></div>
+    <p>研究对象为呼和浩特市（内蒙古自治区首府，温带大陆性半干旱气候：冬季寒冷漫长、夏季短暂温热、昼夜温差大），数据为赛题提供的 2004-01-01 至 2023-12-31 逐日气温，共 <strong>7305</strong> 条记录、<strong>21915</strong> 个温度值。</p>
+    <p>与“发现异常即修改”的做法不同，本文采用<strong>证据分级</strong>的稳健清洗流程：以 NASA POWER 再分析资料做稳健回归、配合<strong>留一年交叉验证</strong>为每个可疑值评级，在 <strong>80</strong> 个候选异常中，仅重建 <strong>32</strong> 个强/中证据值（涉及 26 个日期），其余 48 个弱证据候选<strong>保留原值并加质量标记</strong>。修订数据同时保存原值、采用值与处理日志，全过程可追溯。</p>
+    <div class="note">在核心字段之上构造多尺度特征：<strong>气温日较差</strong>（最高−最低）、月/季/年均温、年度极值，以及跨 20 年“同月气候态”，为后续趋势、周期与极端分析提供统一底座。</div>
+  </section>
+
+  <section class="section" id="trend">
+    <div class="section-head"><span class="num">2</span><h2>气温规律与趋势</h2></div>
+    <h3>整体升温（年尺度）</h3>
+    <p>对年均温序列做线性趋势估计与 Mann-Kendall 检验，2004—2023 年呼和浩特呈显著升温趋势，年均温升温速率约 <strong>+0.0437 ℃/年</strong>，后十年平均值较前十年偏暖 <strong>+0.555 ℃</strong>。这说明长期变暖信号已经超过普通年际波动的背景噪声。</p>
+    <h3>季节差异</h3>
+    <p>增温并非四季均匀发生。冬季、春季对整体升温贡献更强，夏季变化较弱；这类“冷季增暖”会直接影响供暖周期、春播农时、道路结冰风险与城市能源调度。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>季节</th><th>主要变化</th><th>分析含义</th></tr></thead>
+        <tbody>
+          <tr><td>春季</td><td>升温较快</td><td>物候提前、春播窗口变化</td></tr>
+          <tr><td>夏季</td><td>变化相对平缓</td><td>高温风险仍需看极端日数</td></tr>
+          <tr><td>秋季</td><td>小幅波动</td><td>过渡季节年际差异明显</td></tr>
+          <tr><td>冬季</td><td>升温最突出</td><td>采暖需求下降但寒潮风险仍存在</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="extreme">
+    <div class="section-head"><span class="num">3</span><h2>极端气温识别</h2></div>
+    <p>极端事件采用本地化分位阈值与业务阈值结合的双口径：既能反映呼和浩特本地气候背景，也便于与气象服务场景衔接。结果显示，极端高温主要集中在 6—8 月，极端低温集中在 12—2 月。</p>
+    <p>从长期变化看，严寒日数明显减少，年均严寒（≤−20℃）日数由前期约 <span class="cool">22.4</span> 天下降至后期约 <span class="cool">15.6</span> 天；高温事件则呈增加倾向。两者共同指向“低温风险减弱但高温与波动风险上升”的结构性变化。</p>
+    <div class="quote">极端气温不能只看平均值。平均升温 0.5℃ 左右，可能对应严寒天数减少数天，也可能改变供暖、交通与公共卫生系统的运行边界。</div>
+  </section>
+
+  <section class="section" id="forecast">
+    <div class="section-head"><span class="num">4</span><h2>多尺度预测建模</h2></div>
+    <p>预测部分分为季节、月度与逐日短期三个尺度。季节预测用于宏观研判，月度预测用于年度规划，逐日预测用于短期滚动预警。模型评估优先使用 MAE/RMSE，避免冬季温度接近或跨越 0℃ 时 MAPE 失真。</p>
+    <div class="split">
+      <article class="mini-card"><b>季节尺度</b><span>季节均温预测 MAE 约 0.54℃，适合判断春暖、冬寒等季节性背景。</span></article>
+      <article class="mini-card"><b>月度尺度</b><span>月均温预测 MAE 约 1.15℃，可用于 2024—2030 月度温度趋势外推与情景比较。</span></article>
+      <article class="mini-card"><b>逐日尺度</b><span>平滑气候态 + AR(1) 距平模型用于连续 7 日回溯与短期预报。</span></article>
+      <article class="mini-card"><b>模型边界</b><span>气温受环流、降雪和冷空气过程影响，长期预测用于趋势研判，不替代业务天气预报。</span></article>
+    </div>
+  </section>
+
+  <section class="section" id="deep">
+    <div class="section-head"><span class="num">5</span><h2>深度分析与交互视图</h2></div>
+    <p>可视化系统将论文结论拆解为可交互视图：气候地形呈现 20 年逐日气温曲面，日历档案用于定位任意一天的历史对比，时段对比用于观察前后十年的月度差异，概率查询用于回答“某月超过某阈值有多常见”。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>视图</th><th>回答的问题</th><th>适用场景</th></tr></thead>
+        <tbody>
+          <tr><td>气候地形</td><td>二十年逐日温度如何起伏</td><td>总体浏览、异常定位</td></tr>
+          <tr><td>深度分析</td><td>热力图、昼夜温差、季节分解</td><td>解释趋势来源</td></tr>
+          <tr><td>日历档案</td><td>历史上的同一天冷热如何</td><td>活动日期、出行参考</td></tr>
+          <tr><td>概率查询</td><td>阈值事件发生概率多大</td><td>预警阈值、风险筛查</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="value">
+    <div class="section-head"><span class="num">6</span><h2>应用价值与边界</h2></div>
+    <p>气温数据的价值不止于展示曲线。采暖度日（HDD）、严寒日数、短期温度预测和阈值概率可以进入城市供暖调度、道路除冰、农牧业生产、文旅活动安排与公共卫生风险提醒。</p>
+    <p>系统中的成本效益测算器以“年供热量、节能比例、单位热价、试点成本”为情景参数，给出节能空间估算。该结果用于说明数据要素进入业务流程后的价值区间，<strong>不是财政收益承诺</strong>，实际落地仍需结合管网参数、燃料价格和调度制度。</p>
+    <div class="note">结论边界：以上分析基于 2004—2023 逐日气温资料；趋势与概率描述的是历史统计规律，预测结果需与实时天气观测和业务预报共同使用。</div>
+  </section>
+
+  <div class="footer-link">
+    <a href="index.html">返回首页</a>
+    <a href="system.html">进入可视化系统</a>
+  </div>
+</main>
+</body>
+</html>

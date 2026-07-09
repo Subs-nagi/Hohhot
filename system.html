@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>呼和浩特市气温数据挖掘与趋势分析 · 三维可视化系统</title>
+<style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#05070f}
+body{color:#dfe8fb;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100svh}
+#loading{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#05070f}
+</style>
+<link rel="stylesheet" href="css/style.css?v=analytics-suite-3">
+</head>
+<body>
+<div id="loading">
+  <div style="text-align:center">
+    <div class="spin"></div>
+    <div class="lt">正在加载 20 年气温数据 …</div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <a class="home-link" href="index.html" title="返回首页">‹</a>
+    <div class="brand">
+      <h1>呼和浩特市气温数据挖掘与趋势分析</h1>
+      <div class="sub">2004—2023 · 逐日气温 · 三维交互可视化系统</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="s-years">0</div><div class="k">监测年数</div></div>
+      <div class="stat"><div class="v" id="s-days">0</div><div class="k">逐日记录</div></div>
+      <div class="stat"><div class="v amber" id="s-warm">0</div><div class="k">近20年升温/℃</div></div>
+      <div class="stat"><div class="v good" id="s-models">0</div><div class="k">预测模型</div></div>
+    </div>
+  </header>
+
+  <main>
+    <aside id="left">
+      <div class="side-h">可视化视图</div>
+      <div class="tab on" data-view="terrain">
+        <div class="ic">▦</div><div class="tt"><b>气候地形</b><small>20年逐日曲面</small></div>
+      </div>
+      <div class="tab" data-view="spiral">
+        <div class="ic">◉</div><div class="tt"><b>气候螺旋</b><small>月均温螺旋</small></div>
+      </div>
+      <div class="tab" data-view="extremes">
+        <div class="ic">▮</div><div class="tt"><b>极端气温</b><small>高低温日数</small></div>
+      </div>
+      <div class="tab" data-view="forecast">
+        <div class="ic">◇</div><div class="tt"><b>趋势预测</b><small>时序建模</small></div>
+      </div>
+      <div class="tab" data-view="daily7">
+        <div class="ic">7d</div><div class="tt"><b>7 日预测</b><small>随机时段回溯</small></div>
+      </div>
+
+      <div class="side-h" style="margin-top:18px">交互探索</div>
+      <div class="tab" data-view="calendar">
+        <div class="ic">▦</div><div class="tt"><b>日历档案</b><small>全年逐日热力图</small></div>
+      </div>
+      <div class="tab" data-view="compare">
+        <div class="ic">⇄</div><div class="tt"><b>时段对比</b><small>任意两段叠加</small></div>
+      </div>
+      <div class="tab" data-view="probability">
+        <div class="ic">%</div><div class="tt"><b>概率查询</b><small>阈值 · 天数</small></div>
+      </div>
+
+      <div class="side-h" style="margin-top:18px">数据应用</div>
+      <div class="tab" data-view="utility">
+        <div class="ic">♨</div><div class="tt"><b>应用价值</b><small>供暖·成本·决策</small></div>
+      </div>
+
+      <div class="side-h" style="margin-top:18px">视图控制</div>
+      <div class="ctrl-grp">
+        <button class="btn" id="btnRotate">⟲ 自动旋转</button>
+        <button class="btn" id="btnReset">↺ 重置视角</button>
+      </div>
+
+      <div class="hint" id="viewHint">
+        🖱 拖拽旋转 · 滚轮缩放 · 右键平移<br>
+        将鼠标移到「气候地形」曲面上可查看任一天的气温。
+      </div>
+    </aside>
+
+    <div id="stage">
+      <div id="viewTitle">气候地形</div>
+      <div id="tip"></div>
+      <div class="hud">
+        <span>🟦 冷</span><span>🟩 适宜</span><span>🟧 暖</span><span>🟥 极热</span>
+      </div>
+    </div>
+
+    <aside id="right">
+      <div class="side-h">分析详情</div>
+      <div id="infoBody"></div>
+      <div style="margin-top:18px;font-size:10.5px;color:var(--txt-mute);line-height:1.7;
+        border-top:1px solid var(--panel-line);padding-top:10px">
+        数据来源：呼和浩特市 2004.1—2023.12 逐日气温监测<br>
+        清洗·建模·配色均由本系统离线生成
+      </div>
+    </aside>
+  </main>
+
+  <section id="weather7Widget" class="weather7-widget" aria-label="7天天气温度预报" aria-live="polite">
+    <div class="w7-head">
+      <div>
+        <div class="w7-kicker">7 日天气预报</div>
+        <h2>呼和浩特日均温</h2>
+      </div>
+      <div class="w7-range" id="weather7Range">--</div>
+    </div>
+    <div class="w7-list" id="weather7List"></div>
+  </section>
+</div>
+
+<!-- 经典全局脚本, 支持 file:// 直接打开 -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="data/data.js"></script>
+<script src="data/paper.js"></script>
+<script src="data/weather.js"></script>
+<script src="js/util.js"></script>
+<script src="js/app.js?v=analytics-suite-2"></script>
+</body>
+</html>
